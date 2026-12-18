@@ -1,0 +1,26 @@
+:host {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.mark {
+  color: var(--danger);
+}
+
+small {
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

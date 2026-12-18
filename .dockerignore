@@ -1,0 +1,14 @@
+node_modules
+dist
+.angular
+.env*
+.git
+content
+*.pdf
+.claude
+.codex
+.agents
+*.log
+*.key
+*.pem
+.npmrc

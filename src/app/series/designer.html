@@ -1,0 +1,54 @@
+<app-dialog heading="Identidad de la serie" width="52rem" (closed)="close()">
+  <div class="split">
+    <div class="stack">
+      <app-field label="Nombre" required>
+        <input pInputText [(ngModel)]="s.name" maxlength="45" />
+      </app-field>
+      <div class="pair">
+        <app-field label="Estilo">
+          <p-select
+            [options]="layouts"
+            [(ngModel)]="s.layout"
+            (ngModelChange)="layout()"
+          />
+        </app-field>
+        <app-field label="Tipografía">
+          <p-select [options]="fonts" [(ngModel)]="s.font" />
+        </app-field>
+      </div>
+      <div class="colors">
+        @for (c of colors; track c[0]) {
+          <app-field [label]="c[1]">
+            <input type="color" [(ngModel)]="s[c[0]]" />
+          </app-field>
+        }
+      </div>
+      <div class="pair">
+        <app-field label="Autor" required>
+          <input pInputText [(ngModel)]="s.author" maxlength="35" />
+        </app-field>
+        <app-field label="Firma" required>
+          <input pInputText [(ngModel)]="s.motto" maxlength="60" />
+        </app-field>
+      </div>
+      <p class="note">
+        El diseño se aplica a todos los artículos de la serie. Los PDF ya
+        exportados se conservan.
+      </p>
+    </div>
+    <div class="aside">
+      <sheet-view [article]="sample" [styleData]="s" [revision]="key" />
+    </div>
+  </div>
+  <div footer class="dialog-actions">
+    <app-action-button label="Cancelar" icon="times" (click)="close()" />
+    <app-action-button
+      variant="primary"
+      label="Guardar serie"
+      icon="save"
+      [loading]="st.busyKey() === 'serie'"
+      [disabled]="st.busy()"
+      (click)="save()"
+    />
+  </div>
+</app-dialog>

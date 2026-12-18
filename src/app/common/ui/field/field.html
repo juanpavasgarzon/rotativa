@@ -1,0 +1,12 @@
+<label>
+  <span class="label">
+    {{ label() }}
+    @if (required()) {
+      <span class="mark" aria-hidden="true">*</span>
+    }
+  </span>
+  <ng-content />
+</label>
+@if (hint()) {
+  <small>{{ hint() }}</small>
+}

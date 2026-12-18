@@ -1,0 +1,268 @@
+@if (st.current(); as a) {
+  <div class="page fill">
+    <a class="back-link" routerLink="/biblioteca">
+      <app-icon name="arrow-left" />
+      Biblioteca
+    </a>
+    <app-page-header
+      [heading]="a.title || 'Nuevo artículo'"
+      [lead]="st.dirty() ? 'Cambios sin guardar' : 'Edición ' + pad(a.number)"
+    >
+      <app-action-button
+        variant="primary"
+        label="Guardar"
+        icon="save"
+        [loading]="st.busyKey() === 'guardar'"
+        [disabled]="st.busy()"
+        (click)="save(a)"
+      />
+    </app-page-header>
+    <div class="editor">
+      <section class="panel">
+        <p-stepper [value]="step() + 1" (valueChange)="goStep($event)">
+          <p-step-list>
+            @for (t of steps; track t.value) {
+              <p-step
+                [value]="$index + 1"
+                [disabled]="st.busyKey() === 'generar'"
+              >
+                {{ t.label }}
+              </p-step>
+            }
+          </p-step-list>
+        </p-stepper>
+        <div class="panel-body">
+          @switch (steps[step()].value) {
+            @case ("articulo") {
+              <div class="stack">
+                <section class="section first">
+                  <h2>Generar con IA</h2>
+                  <draft-assistant
+                    [a]="a"
+                    (changed)="
+                      mark(); st.set({ paso: 'laminas', lamina: null })
+                    "
+                  />
+                </section>
+                <section class="section"><h2>O escríbelo a mano</h2></section>
+                <app-field label="Título del artículo" required>
+                  <input
+                    pInputText
+                    placeholder="Escribe un título"
+                    maxlength="125"
+                    [(ngModel)]="a.title"
+                    (ngModelChange)="mark()"
+                  />
+                </app-field>
+                <div class="pair">
+                  <app-field label="Serie">
+                    <p-select
+                      optionLabel="name"
+                      optionValue="id"
+                      [options]="st.styles()"
+                      [(ngModel)]="a.seriesId"
+                      (ngModelChange)="changeSeries(a, $event)"
+                    />
+                  </app-field>
+                  <app-field label="Edición">
+                    <p-inputnumber
+                      [useGrouping]="false"
+                      [min]="1"
+                      [(ngModel)]="a.number"
+                      (ngModelChange)="mark()"
+                    />
+                  </app-field>
+                </div>
+                <app-field label="Tema">
+                  <input
+                    pInputText
+                    maxlength="120"
+                    [(ngModel)]="a.topic"
+                    (ngModelChange)="mark()"
+                  />
+                </app-field>
+              </div>
+            }
+            @case ("laminas") {
+              <div class="stack">
+                <div class="slide-nav">
+                  <app-action-button
+                    label="Anterior"
+                    icon="chevron-left"
+                    [disabled]="!index()"
+                    (click)="show(index() - 1)"
+                  />
+                  <p-select
+                    aria-label="Lámina"
+                    optionLabel="label"
+                    optionValue="value"
+                    [options]="slideOptions(a.slides.length)"
+                    [ngModel]="index()"
+                    (ngModelChange)="show($event)"
+                  />
+                  <app-action-button
+                    label="Siguiente"
+                    icon="chevron-right"
+                    [disabled]="index() === a.slides.length - 1"
+                    (click)="show(index() + 1)"
+                  />
+                </div>
+                <slide-editor
+                  [p]="a.slides[index()]"
+                  [number]="a.number"
+                  (changed)="mark()"
+                />
+              </div>
+            }
+            @case ("publicacion") {
+              <div class="stack">
+                <app-field
+                  label="Texto de LinkedIn"
+                  [hint]="a.post.length + ' de 3000 caracteres'"
+                >
+                  <textarea
+                    pTextarea
+                    rows="10"
+                    maxlength="3000"
+                    placeholder="Plantea el problema, explica la solución y termina con una pregunta."
+                    [(ngModel)]="a.post"
+                    (ngModelChange)="mark()"
+                  ></textarea>
+                </app-field>
+                <div class="pair">
+                  <app-field label="Estado local">
+                    <p-select
+                      [options]="statuses"
+                      [(ngModel)]="a.status"
+                      (ngModelChange)="mark()"
+                    />
+                  </app-field>
+                  <app-field label="Fecha y hora de Colombia">
+                    <p-datepicker
+                      dateFormat="dd/mm/yy"
+                      hourFormat="24"
+                      placeholder="Sin fecha"
+                      iconDisplay="input"
+                      [showTime]="true"
+                      [showIcon]="true"
+                      [showButtonBar]="true"
+                      [ngModel]="when()"
+                      (ngModelChange)="setWhen(a, $event)"
+                    />
+                  </app-field>
+                </div>
+                <p class="note">
+                  Registrar una fecha no programa ni modifica publicaciones en
+                  LinkedIn.
+                </p>
+              </div>
+            }
+            @default {
+              <div class="stack">
+                @if (issue(a); as problem) {
+                  <p-message severity="warn">{{ problem }}</p-message>
+                } @else {
+                  <p-message severity="success">
+                    El artículo está completo y listo para exportar.
+                  </p-message>
+                }
+                <p class="note">
+                  Finalizar guarda el artículo, genera el PDF y deja el PDF y el
+                  texto en la carpeta de exportación del proyecto.
+                </p>
+                <div class="actions">
+                  <app-action-button
+                    label="Descargar PDF"
+                    icon="file-pdf"
+                    [loading]="st.busyKey() === 'descargar'"
+                    [disabled]="st.busy()"
+                    (click)="export(a)"
+                  />
+                  <app-action-button
+                    label="Copiar texto"
+                    icon="copy"
+                    [loading]="st.busyKey() === 'copiar'"
+                    [disabled]="st.busy()"
+                    (click)="copy(a)"
+                  />
+                  <app-action-button
+                    label="Abrir LinkedIn"
+                    icon="external-link"
+                    href="https://www.linkedin.com/sharing/compose"
+                    newTab
+                  />
+                </div>
+                <p class="note">
+                  Adjunta el PDF y pega el texto en LinkedIn para publicar. El
+                  estudio no publica por ti.
+                </p>
+              </div>
+            }
+          }
+        </div>
+        <footer class="panel-foot">
+          <app-action-button
+            label="Atrás"
+            icon="arrow-left"
+            [disabled]="step() === 0"
+            (click)="goStep(step())"
+          />
+          <div class="foot-end">
+            @if (steps[step()].value === "laminas") {
+              <app-action-button
+                label="Agregar"
+                icon="plus"
+                [disabled]="a.slides.length >= 40"
+                (click)="add(a)"
+              />
+              <app-action-button
+                label="Duplicar"
+                icon="copy"
+                [disabled]="a.slides.length >= 40"
+                (click)="add(a, true)"
+              />
+              <app-action-button
+                variant="danger"
+                label="Quitar"
+                icon="trash"
+                [disabled]="a.slides.length === 1"
+                (click)="remove(a)"
+              />
+            }
+            @if (step() < steps.length - 1) {
+              <app-action-button
+                variant="primary"
+                label="Siguiente"
+                icon="arrow-right"
+                [disabled]="st.busyKey() === 'generar'"
+                (click)="goStep(step() + 2)"
+              />
+            } @else {
+              <app-action-button
+                variant="primary"
+                label="Finalizar y exportar"
+                icon="download"
+                [loading]="st.busyKey() === 'finalizar'"
+                [disabled]="!!issue(a) || st.busy()"
+                (click)="export(a, true)"
+              />
+            }
+          </div>
+        </footer>
+      </section>
+      <section class="stage">
+        <div class="stage-head">
+          <strong>Lámina {{ index() + 1 }} de {{ a.slides.length }}</strong>
+        </div>
+        <div class="stage-body">
+          <sheet-view
+            [article]="a"
+            [styleData]="st.style(a.seriesId)"
+            [index]="index()"
+            [revision]="revision(a)"
+          />
+        </div>
+      </section>
+    </div>
+  </div>
+}

@@ -1,0 +1,27 @@
+<p-dialog
+  styleClass="app-dialog"
+  [visible]="true"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [closable]="false"
+  [dismissableMask]="dismissable()"
+  [style]="{ width: 'min(' + width() + ', calc(100vw - 32px))' }"
+  (onHide)="closed.emit()"
+>
+  <ng-template #header>
+    <h2>{{ heading() }}</h2>
+    @if (closable()) {
+      <app-action-button
+        iconOnly
+        label="Cerrar"
+        icon="times"
+        (click)="closed.emit()"
+      />
+    }
+  </ng-template>
+  <ng-content />
+  <ng-template #footer>
+    <ng-content select="[footer]" />
+  </ng-template>
+</p-dialog>

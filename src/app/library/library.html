@@ -1,0 +1,112 @@
+<div class="page fill">
+  <app-page-header
+    [heading]="st.selected() ? st.style(st.selected()).name : 'Biblioteca'"
+    [lead]="summary()"
+  >
+    <app-action-button
+      variant="primary"
+      label="Nuevo artículo"
+      icon="plus"
+      (click)="st.edit()"
+    />
+  </app-page-header>
+  <p-tabs [value]="tab()" (valueChange)="setTab($event)">
+    <p-tablist>
+      @for (t of tabs; track t) {
+        @if (t === "Todos" || count(t) > 0) {
+          <p-tab [value]="t">
+            {{ label(t) }}
+            <span class="count">{{ count(t) }}</span>
+          </p-tab>
+        }
+      }
+    </p-tablist>
+  </p-tabs>
+  <div class="toolbar">
+    <p-iconfield class="search">
+      <p-inputicon><app-icon name="search" /></p-inputicon>
+      <input
+        pInputText
+        placeholder="Buscar artículos"
+        aria-label="Buscar artículos"
+        [ngModel]="query()"
+        (ngModelChange)="st.set({ q: $event || null })"
+      />
+    </p-iconfield>
+    <div class="toolbar-end">
+      <p-select
+        aria-label="Orden"
+        optionLabel="label"
+        optionValue="value"
+        [options]="sorts"
+        [ngModel]="sort()"
+        (ngModelChange)="st.set({ orden: $event === 'Serie' ? null : $event })"
+      />
+      <p-selectbutton
+        aria-label="Vista"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [options]="modes"
+        [ngModel]="mode()"
+        (ngModelChange)="st.set({ modo: $event === 'lista' ? 'lista' : null })"
+      >
+        <ng-template #item let-item>
+          <app-icon [name]="item.icon" />
+          <span class="mode-label">{{ item.label }}</span>
+        </ng-template>
+      </p-selectbutton>
+    </div>
+  </div>
+  <div class="list-scroll">
+    <div [class]="mode() === 'lista' ? 'rows' : 'cards'">
+      @if (!st.loaded()) {
+        <app-card-skeleton />
+      } @else {
+        @for (a of visible(); track a.id) {
+          <article class="card">
+            <button
+              type="button"
+              class="thumb"
+              (click)="st.edit(a)"
+              [attr.aria-label]="'Editar ' + a.title"
+            >
+              <sheet-view [article]="a" [styleData]="st.style(a.seriesId)" />
+            </button>
+            <div class="info">
+              <span class="edition">
+                {{ pad(a.number) }} / {{ a.topic || st.style(a.seriesId).name }}
+              </span>
+              <button type="button" class="card-title" (click)="st.edit(a)">
+                {{ a.title }}
+              </button>
+              <div class="meta">
+                <p-tag [value]="a.status" [severity]="severities[a.status]" />
+                <small>{{ date(a) }}</small>
+              </div>
+              <div class="card-actions">
+                <app-action-button
+                  label="Editar"
+                  icon="pencil"
+                  (click)="st.edit(a)"
+                />
+                <app-action-button
+                  label="Duplicar"
+                  icon="copy"
+                  (click)="st.edit(a, true)"
+                />
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty">
+            <p>No hay artículos en esta vista.</p>
+          </div>
+        }
+      }
+    </div>
+    @if (hasMore()) {
+      <div #sentinel class="sentinel"></div>
+    }
+  </div>
+</div>

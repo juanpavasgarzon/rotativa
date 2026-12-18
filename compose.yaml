@@ -1,0 +1,15 @@
+name: rotativa
+services:
+  estudio:
+    build:
+      context: .
+      args:
+        PRIMEUI_LICENSE: ${PRIMEUI_LICENSE:-}
+    ports:
+      - "127.0.0.1:4180:4180"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./content:/app/content
+    restart: unless-stopped

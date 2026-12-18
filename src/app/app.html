@@ -1,0 +1,133 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="menu()" (click)="menu.set(false)">
+    <a class="brand" routerLink="/biblioteca">
+      <span class="logo"></span>
+      Rotativa
+    </a>
+    <nav class="menu">
+      <span class="caption">Estudio</span>
+      @for (link of nav; track link.path) {
+        <a
+          class="nav"
+          [routerLink]="link.path"
+          [class.active]="st.view() === link.view && !st.selected()"
+        >
+          <app-icon [name]="link.icon" />
+          {{ link.label }}
+        </a>
+      }
+      <div class="group">
+        <span class="caption">Mis series</span>
+        <button
+          type="button"
+          class="icon-link"
+          title="Nueva serie"
+          aria-label="Nueva serie"
+          (click)="st.set({ diseno: 'nueva' }, true)"
+        >
+          <app-icon name="plus" />
+        </button>
+      </div>
+      @for (s of st.styles(); track s.id) {
+        <a
+          class="nav"
+          routerLink="/biblioteca"
+          [queryParams]="{ serie: s.id }"
+          [class.active]="st.selected() === s.id"
+        >
+          <span class="swatch" [style.background]="s.accent"></span>
+          {{ s.name }}
+        </a>
+      }
+    </nav>
+    <div class="foot">
+      <button
+        class="nav"
+        type="button"
+        [disabled]="st.busy()"
+        (click)="input.click()"
+      >
+        <app-icon name="upload" />
+        Importar JSON
+      </button>
+      <input
+        #input
+        hidden
+        type="file"
+        accept=".json"
+        (change)="
+          input.files?.length && st.import(input.files![0]); input.value = ''
+        "
+      />
+      <div class="author">
+        <span class="avatar">JP</span>
+        <span>
+          <strong>Juan Pavas</strong>
+          <small>Estudio local</small>
+        </span>
+      </div>
+    </div>
+  </aside>
+  @if (menu()) {
+    <div class="shade" (click)="menu.set(false)"></div>
+  }
+  <header class="topbar">
+    <div class="context">
+      <app-action-button
+        class="menu-button"
+        iconOnly
+        label="Menú"
+        icon="bars"
+        (click)="menu.set(true)"
+      />
+      <span class="crumb">Estudio editorial</span>
+      <strong>{{ st.title() }}</strong>
+    </div>
+    <app-action-button
+      iconOnly
+      label="Actualizar"
+      icon="refresh"
+      [loading]="st.busyKey() === 'actualizar'"
+      [disabled]="st.busy()"
+      (click)="st.run(reload, 'actualizar')"
+    />
+  </header>
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
+@if (st.params()["diseno"]; as id) {
+  <designer-view [id]="id" />
+}
+@if (st.question(); as q) {
+  <app-dialog
+    width="26rem"
+    [heading]="q.header"
+    [closable]="false"
+    [dismissable]="false"
+    (closed)="st.answer(false)"
+  >
+    <p class="message">{{ q.message }}</p>
+    <div footer class="dialog-actions">
+      <app-action-button
+        [label]="q.reject"
+        icon="times"
+        (click)="st.answer(false)"
+      />
+      <app-action-button
+        icon="check"
+        [variant]="q.danger ? 'danger' : 'primary'"
+        [label]="q.accept"
+        (click)="st.answer(true)"
+      />
+    </div>
+  </app-dialog>
+}
+<p-toast position="bottom-right" />
+@if (st.busy()) {
+  <p-progressbar
+    class="busy"
+    mode="indeterminate"
+    [style]="{ height: '3px' }"
+  />
+}

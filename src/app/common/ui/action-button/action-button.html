@@ -1,0 +1,40 @@
+@if (href(); as url) {
+  <a
+    pButton
+    [href]="url"
+    [attr.target]="newTab() ? '_blank' : null"
+    [attr.rel]="newTab() ? 'noopener noreferrer' : null"
+    [outlined]="outlined()"
+    [severity]="severity()"
+    [class.primary]="variant() === 'primary'"
+    [class.icon-only]="iconOnly()"
+    [attr.aria-label]="iconOnly() ? label() : null"
+    [pTooltip]="iconOnly() ? label() : ''"
+    tooltipPosition="bottom"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else {
+  <button
+    pButton
+    type="button"
+    [disabled]="disabled() || loading()"
+    [attr.aria-busy]="loading() || null"
+    [outlined]="outlined()"
+    [severity]="severity()"
+    [class.primary]="variant() === 'primary'"
+    [class.icon-only]="iconOnly()"
+    [attr.aria-label]="iconOnly() ? label() : null"
+    [pTooltip]="iconOnly() ? label() : ''"
+    tooltipPosition="bottom"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}
+
+<ng-template #content>
+  <app-icon [name]="loading() ? 'spinner' : icon()" />
+  @if (!iconOnly()) {
+    <span>{{ label() }}</span>
+  }
+</ng-template>
