@@ -14,14 +14,14 @@ import { Api } from "../core/api";
 import { download } from "../core/download";
 import { Icon } from "../common/ui/icon/icon";
 import { PageHeader } from "../common/ui/page-header/page-header";
-import { Article, blank, pad, validate } from "../core/models";
+import { Article, article, blank, pad, validate } from "../core/models";
 import { Studio } from "../core/studio";
 import { pdf } from "../preview/export";
 import { Sheet } from "../preview/sheet";
 import { Assistant } from "./assistant";
 import { SlideEditor } from "./slide-editor";
 
-const two = (n: number) => String(n).padStart(2, "0");
+import { formatDate } from "@angular/common";
 
 @Component({
   selector: "editor-view",
@@ -54,15 +54,7 @@ export class Editor {
     { value: "publicacion", label: "Publicación" },
     { value: "revision", label: "Revisión" },
   ];
-  statuses = [
-    "Borrador",
-    "Listo",
-    "Planificado",
-    "Programado",
-    "Publicado",
-    "Archivado",
-  ];
-
+  statuses = article.shape.status.options;
   private options: { label: string; value: number }[] = [];
 
   step = computed(() => {
@@ -124,18 +116,7 @@ export class Editor {
   }
 
   setWhen(a: Article, value: Date | null) {
-    if (!value) {
-      a.date = "";
-    } else {
-      const day =
-        value.getFullYear() +
-        "-" +
-        two(value.getMonth() + 1) +
-        "-" +
-        two(value.getDate());
-      a.date =
-        day + "T" + two(value.getHours()) + ":" + two(value.getMinutes());
-    }
+    a.date = value ? formatDate(value, "yyyy-MM-ddTHH:mm", "en-US") : "";
     this.mark();
   }
 

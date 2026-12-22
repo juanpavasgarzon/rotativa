@@ -50,3 +50,20 @@ test("rechaza una lámina demasiado larga en un artículo listo", async () => {
 test("clean reemplaza guiones largos por comas", () => {
   assert.deepEqual(clean({ a: "uno — dos" }), { a: "uno, dos" });
 });
+
+test("un cambio sin fecha conserva el borrador hasta que se pueda guardar", async () => {
+  const draft = { ...fresh(base, 9), title: "Control de concurrencia" };
+  await saveArticle(draft);
+  for (const status of ["Planificado", "Programado"]) {
+    await assert.rejects(saveArticle({ ...draft, status, date: "" }), /fecha/);
+  }
+  const state = await readAll();
+  const saved = state.articles.find((a) => a.id === draft.id);
+  assert.equal(saved.status, "Borrador");
+  await saveArticle({ ...saved, status: "Archivado" });
+  const updated = await readAll();
+  assert.deepEqual(updated.articles.find((a) => a.id === draft.id), {
+    ...saved,
+    status: "Archivado",
+  });
+});

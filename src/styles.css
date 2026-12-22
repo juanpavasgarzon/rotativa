@@ -495,8 +495,31 @@ input.file {
   color: var(--blue);
 }
 
-.p-tag {
-  font-size: 0.6875rem;
+.meta .article-status {
+  width: auto;
+  background: #eef1f6;
+  color: #40516c;
+}
+
+.meta .article-status[data-tone="info"] {
+  color: #00649b;
+  background: #e1f3ff;
+}
+
+.meta .article-status[data-tone="success"] {
+  color: #106043;
+  background: #e2f7ee;
+}
+
+.article-status .p-select-dropdown {
+  color: inherit;
+  width: 1.5rem;
+}
+
+.article-status .p-select-label {
+  padding: 0 var(--space-1);
+  color: inherit;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -737,15 +760,24 @@ sheet-view {
   padding: var(--space-3) 0;
   border: 0;
   background: #e6ebf4;
+}
+
+button.thumb {
   cursor: pointer;
 }
 
-.thumb sheet-view {
+.thumb :is(sheet-view, .cover-placeholder) {
   width: 61%;
   min-width: 0;
 }
 
-.thumb:hover {
+.cover-placeholder {
+  display: block;
+  aspect-ratio: 4 / 5;
+  align-self: center;
+}
+
+button.thumb:hover {
   background: #dee6f8;
 }
 
@@ -795,6 +827,7 @@ sheet-view {
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1);
@@ -817,7 +850,7 @@ sheet-view {
   padding: var(--space-2);
 }
 
-.rows .thumb sheet-view {
+.rows .thumb :is(sheet-view, .cover-placeholder) {
   width: 100%;
 }
 

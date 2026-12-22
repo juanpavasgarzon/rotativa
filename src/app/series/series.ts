@@ -27,7 +27,7 @@ import { Sheet } from "../preview/sheet";
       <div class="list-scroll">
         <div class="cards">
           @if (!st.loaded()) {
-            <app-card-skeleton [count]="4" />
+            <app-card-skeleton [count]="4" [series]="true" />
           } @else {
             @for (s of st.styles(); track s.id) {
               <article class="card">

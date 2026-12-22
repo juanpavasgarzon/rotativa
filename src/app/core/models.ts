@@ -26,6 +26,10 @@ const page = z.object({
     .max(6000000)
     .regex(/^(?:data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)?$/),
 });
+export function needsDate(status: string): boolean {
+  return status === "Programado" || status === "Planificado";
+}
+
 export const article = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -48,11 +52,7 @@ export const article = z
       "Archivado",
     ]),
   })
-  .refine(
-    (a) =>
-      !["Programado", "Planificado"].includes(a.status) || a.date.length > 0,
-    "Falta la fecha",
-  );
+  .refine((a) => !needsDate(a.status) || a.date.length > 0, "Falta la fecha");
 const bodyLimit: Partial<Record<Slide["kind"], number>> = {
   cover: 40,
   steps: 60,

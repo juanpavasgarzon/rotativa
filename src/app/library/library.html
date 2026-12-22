@@ -81,7 +81,20 @@
                 {{ a.title }}
               </button>
               <div class="meta">
-                <p-tag [value]="a.status" [severity]="severities[a.status]" />
+                <p-select
+                  #statusModel="ngModel"
+                  class="article-status"
+                  [attr.data-tone]="severities[a.status]"
+                  [ariaLabel]="'Estado de ' + a.title"
+                  appendTo="body"
+                  [options]="statuses"
+                  [ngModel]="a.status"
+                  [disabled]="st.busy()"
+                  (onChange)="
+                    statusModel.control.reset(a.status);
+                    changeStatus(a, $event.value)
+                  "
+                />
                 <small>{{ date(a) }}</small>
               </div>
               <div class="card-actions">
@@ -110,3 +123,36 @@
     }
   </div>
 </div>
+
+@if (pending(); as request) {
+  <app-dialog heading="Cambiar a {{ request.status }}" (closed)="closeDate()">
+    <h3>{{ request.item.title }}</h3>
+    <app-field label="Fecha y hora de Colombia">
+      <p-datepicker
+        appendTo="body"
+        dateFormat="dd/mm/yy"
+        hourFormat="24"
+        placeholder="dd/mm/aaaa hh:mm"
+        iconDisplay="input"
+        [showTime]="true"
+        [showIcon]="true"
+        [required]="true"
+        [(ngModel)]="when"
+      />
+    </app-field>
+    <p class="note">
+      Registrar una fecha no programa ni modifica publicaciones en LinkedIn.
+    </p>
+    <div footer class="dialog-actions">
+      <app-action-button label="Cancelar" icon="times" (click)="closeDate()" />
+      <app-action-button
+        variant="primary"
+        label="Guardar estado"
+        icon="save"
+        [disabled]="!when() || st.busy()"
+        [loading]="st.busyKey() === 'estado'"
+        (click)="changeStatus(request.item, request.status, when())"
+      />
+    </div>
+  </app-dialog>
+}

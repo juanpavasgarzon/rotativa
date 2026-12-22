@@ -14,8 +14,11 @@ import { InputTextModule } from "primeng/inputtext";
 import { SelectModule } from "primeng/select";
 import { SelectButtonModule } from "primeng/selectbutton";
 import { TabsModule } from "primeng/tabs";
-import { TagModule } from "primeng/tag";
-import { Article, pad } from "../core/models";
+import { formatDate } from "@angular/common";
+import { DatePickerModule } from "primeng/datepicker";
+import { Dialog } from "../common/ui/dialog/dialog";
+import { Field } from "../common/ui/field/field";
+import { Article, article, needsDate, pad } from "../core/models";
 import { ActionButton } from "../common/ui/action-button/action-button";
 import { Icon } from "../common/ui/icon/icon";
 import { PageHeader } from "../common/ui/page-header/page-header";
@@ -44,7 +47,9 @@ const severities = {
     SelectModule,
     SelectButtonModule,
     TabsModule,
-    TagModule,
+    DatePickerModule,
+    Dialog,
+    Field,
     Sheet,
     Icon,
     ActionButton,
@@ -58,15 +63,20 @@ export class Library {
   shown = signal(this.pageSize);
   sentinel = viewChild<ElementRef<HTMLElement>>("sentinel");
   severities = severities;
-  tabs = [
-    "Todos",
-    "Borrador",
-    "Listo",
-    "Planificado",
-    "Programado",
-    "Publicado",
-    "Archivado",
-  ];
+  statuses = article.shape.status.options;
+  tabs = ["Todos", ...this.statuses];
+  pending = computed(() => {
+    const params = this.st.params();
+    const status = article.shape.status.safeParse(params["destino"]);
+    const item = this.st
+      .articles()
+      .find((a) => a.id === params["fechaArticulo"]);
+    if (!item || !status.success || !needsDate(status.data)) {
+      return null;
+    }
+    return { item, status: status.data };
+  });
+  when = signal<Date | null>(null);
   sorts = [
     { label: "N.º de edición", value: "Serie" },
     { label: "Fecha", value: "Fecha" },
@@ -167,6 +177,49 @@ export class Library {
 
   setTab(value: string | number | undefined) {
     this.st.set({ estado: value === "Todos" ? null : value });
+  }
+
+  closeDate() {
+    this.when.set(null);
+    return this.st.set({ fechaArticulo: null, destino: null });
+  }
+
+  async changeStatus(
+    a: Article,
+    status: Article["status"],
+    when?: Date | null,
+  ) {
+    if (status === a.status || this.st.busy()) {
+      return;
+    }
+    if (status === "Archivado") {
+      const ok = await this.st.ask(
+        "Archivar artículo",
+        "¿Archivar «" + a.title + "»?",
+        "Archivar",
+        "Cancelar",
+        true,
+      );
+      if (!ok) {
+        return;
+      }
+    }
+    const date = when ? formatDate(when, "yyyy-MM-ddTHH:mm", "en-US") : a.date;
+    if (needsDate(status) && !date) {
+      this.when.set(null);
+      await this.st.set({ fechaArticulo: a.id, destino: status });
+      return;
+    }
+    await this.st.run(async () => {
+      await this.st.save({ ...a, status, date });
+      if (when) {
+        await this.closeDate();
+      }
+      if (this.tab() === a.status && !this.count(a.status)) {
+        this.setTab("Todos");
+      }
+      this.st.notify("Estado actualizado a " + status);
+    }, "estado");
   }
 
   date(a: Article) {
