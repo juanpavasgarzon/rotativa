@@ -495,20 +495,35 @@ input.file {
   color: var(--blue);
 }
 
+[data-status] {
+  --status-bg: #eef1f6;
+  --status-ink: #40516c;
+}
+
+[data-status="Listo"] {
+  --status-bg: #dcf7f6;
+  --status-ink: #006360;
+}
+
+[data-status="Planificado"] {
+  --status-bg: #f0ebff;
+  --status-ink: #603bad;
+}
+
+[data-status="Programado"] {
+  --status-bg: #e1f3ff;
+  --status-ink: #00649b;
+}
+
+[data-status="Publicado"] {
+  --status-bg: #e4f6e6;
+  --status-ink: #21612d;
+}
+
 .meta .article-status {
   width: auto;
-  background: #eef1f6;
-  color: #40516c;
-}
-
-.meta .article-status[data-tone="info"] {
-  color: #00649b;
-  background: #e1f3ff;
-}
-
-.meta .article-status[data-tone="success"] {
-  color: #106043;
-  background: #e2f7ee;
+  background: var(--status-bg);
+  color: var(--status-ink);
 }
 
 .article-status .p-select-dropdown {
@@ -1015,10 +1030,10 @@ button.thumb:hover {
   display: block;
   width: 100%;
   min-height: var(--control);
-  padding: 4px var(--space-1);
-  border: 1px solid var(--control-line);
+  padding: var(--space-1);
+  border: 1px solid var(--status-ink);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--status-bg);
   color: var(--ink);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1027,11 +1042,13 @@ button.thumb:hover {
 }
 
 .entry:hover {
-  background: var(--hover);
+  background: color-mix(in srgb, var(--status-ink) 10%, var(--status-bg));
 }
 
-.time {
-  color: var(--blue);
+.entry-meta {
+  display: block;
+  color: var(--status-ink);
+  font-weight: 700;
 }
 
 .agenda {
@@ -1053,13 +1070,6 @@ button.thumb:hover {
 
 .agenda .entry {
   grid-column: 2;
-  display: flex;
-  gap: var(--space-1);
-  padding: var(--space-1);
-}
-
-.agenda .time {
-  flex: none;
 }
 
 @media (min-width: 1650px) {

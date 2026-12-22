@@ -47,8 +47,15 @@ import { Studio } from "../core/studio";
                 <p-skeleton height="1.75rem" />
               }
               @for (a of entries(day); track a.id) {
-                <button type="button" class="entry" (click)="st.edit(a)">
-                  <span class="time">{{ a.date.slice(-5) }}</span>
+                <button
+                  type="button"
+                  class="entry"
+                  [attr.data-status]="a.status"
+                  (click)="st.edit(a)"
+                >
+                  <span class="entry-meta"
+                    >{{ a.date.slice(-5) }} · {{ a.status }}</span
+                  >
                   {{ a.title }}
                 </button>
               }

@@ -84,7 +84,7 @@
                 <p-select
                   #statusModel="ngModel"
                   class="article-status"
-                  [attr.data-tone]="severities[a.status]"
+                  [attr.data-status]="a.status"
                   [ariaLabel]="'Estado de ' + a.title"
                   appendTo="body"
                   [options]="statuses"

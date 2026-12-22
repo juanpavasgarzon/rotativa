@@ -26,15 +26,6 @@ import { CardSkeleton } from "../common/ui/skeleton/skeleton";
 import { Studio } from "../core/studio";
 import { Sheet } from "../preview/sheet";
 
-const severities = {
-  Borrador: "secondary",
-  Listo: "success",
-  Planificado: "info",
-  Programado: "info",
-  Publicado: "success",
-  Archivado: "secondary",
-} as const;
-
 @Component({
   selector: "library-view",
   templateUrl: "library.html",
@@ -62,7 +53,6 @@ export class Library {
   pageSize = 12;
   shown = signal(this.pageSize);
   sentinel = viewChild<ElementRef<HTMLElement>>("sentinel");
-  severities = severities;
   statuses = article.shape.status.options;
   tabs = ["Todos", ...this.statuses];
   pending = computed(() => {
